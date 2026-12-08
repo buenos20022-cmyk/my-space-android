@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">My Space</string>
+    <string name="download_started">Скачивание началось</string>
+    <string name="microphone_permission_denied">Разрешите My Space использовать микрофон в настройках Android</string>
+    <string name="no_app">Не удалось открыть ссылку</string>
+    <string name="push_channel">Уведомления My Space</string>
+    <string name="push_channel_hint">Сообщения, заявки в друзья и ответы</string>
+    <string name="push_permission_denied">Уведомления выключены. Включите их для My Space в настройках Android.</string>
+</resources>

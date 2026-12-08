@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application'
+    id 'com.google.gms.google-services'
+}
+
+// Release signing. Passwords never live in this project.
+// Point MYSPACE_SIGNING (environment variable or -PMYSPACE_SIGNING=...) at a properties file:
+//   storeFile=myspace-release.jks   (relative to the properties file, or absolute)
+//   storePassword=...
+//   keyAlias=myspace
+//   keyPassword=...
+// Since 1.5 (code 6) the key is CN=My Space, O=Inworks, C=UK,
+// SHA-256 FB:F2:79:B6:00:7D:4F:9C:07:68:FA:D7:A6:58:DE:46:3F:B6:F4:1F:CA:F8:8E:55:E8:07:DB:FC:E2:B7:66:02.
+// 1.4 and older used a lost key (A7:B3:14:...), so 1.5 does not install over them.
+def signingPath = project.findProperty('MYSPACE_SIGNING') ?: System.getenv('MYSPACE_SIGNING')
+def keystorePropsFile = signingPath ? new File(signingPath.toString()) : null
+def keystoreProps = new Properties()
+if (keystorePropsFile != null) {
+    if (!keystorePropsFile.exists()) {
+        throw new GradleException("MYSPACE_SIGNING file not found: " + keystorePropsFile)
+    }
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
+android {
+    namespace 'uk.inworks.myspace'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'uk.inworks.myspace'
+        minSdk 23
+        targetSdk 35
+        versionCode 7
+        versionName '1.6'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        if (keystorePropsFile != null) {
+            release {
+                def store = new File(keystoreProps['storeFile'].toString())
+                storeFile store.isAbsolute() ? store : new File(keystorePropsFile.parentFile, store.path)
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystorePropsFile != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-messaging'
+}
